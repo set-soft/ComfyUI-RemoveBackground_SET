@@ -14,7 +14,7 @@ jobs:
     if: ${{ github.repository_owner == 'set-soft' }}
     steps:
       - name: Check out code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
       - name: Publish Custom Node
         uses: Comfy-Org/publish-node-action@main
         with:
