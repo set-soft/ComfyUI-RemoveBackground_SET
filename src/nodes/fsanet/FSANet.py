@@ -330,7 +330,7 @@ class FSANet(nn.Module):
 
         # Feature Extraction
         # - Visual feature extraction
-        self.backbone = pvt_v2_b2()  # [64, 128, 320, 512]  For
+        self.backbone = pvt_v2_b2()  # [64, 128, 320, 512]
         # - Frequency feature extraction
         self.resnet_f = ResNet50_F()
 
@@ -379,7 +379,7 @@ class FSANet(nn.Module):
 
     def forward(self, x):
         #
-        # A) Backbone Module
+        # A) Backbone Module [Encoder]
         #
         # A.1) Learnable Spectral Filtering
         frequency = self.frequency(x)
@@ -400,8 +400,8 @@ class FSANet(nn.Module):
         x4 = x4 + self.se4(self.conv_4(y4))
 
         #
-        # B) Collaborative Scale Fusion Module (CSFM)
-        # Instead of UNet or HRNet
+        # B) Collaborative Scale Fusion Module (CSFM) [Processor]
+        # Instead of UNet or HRNet, contribution
         #
         x1_down2 = self.down1_2(x1)
         x1_down4 = self.down1_4(x1)
@@ -416,8 +416,8 @@ class FSANet(nn.Module):
         x4_up2 = self.upsample4_2(x4)
         x4_up4 = self.upsample4_4(x4)
 
-        x21 = torch.cat((x1_down2, x2, x3_up2, x4_up4), dim=1)  # [1, 512, 128, 128]
-        x31 = torch.cat((x1_down4, x2_down2, x3, x4_up2), dim=1)  # [1, 1280, 64, 64]
+        x21 = torch.cat((x1_down2, x2, x3_up2, x4_up4), dim=1)      # [1, 512, 128, 128]
+        x31 = torch.cat((x1_down4, x2_down2, x3, x4_up2), dim=1)    # [1, 1280, 64, 64]
         x41 = torch.cat((x1_down8, x2_down4, x3_down2, x4), dim=1)  # [1, 2048, 32, 32]
 
         x21_down2 = self.down21_2(x21)
@@ -427,14 +427,14 @@ class FSANet(nn.Module):
 
         x41_up2 = self.upsample41_2(x41)
 
-        x32 = torch.cat((x21_down2, x31, x41_up2), dim=1)  # [1, 2816, 64, 64]
+        x32 = torch.cat((x21_down2, x31, x41_up2), dim=1)    # [1, 2816, 64, 64]
         x42 = torch.cat((x21_down4, x31_down2, x41), dim=1)  # [1, 3840, 32, 32]
 
         x32_down2 = self.down32_2(x32)
         x43 = torch.cat((x32_down2, x42), dim=1)  # [1, 4864, 32, 32]
 
         #
-        # C) High-Precision Perception Fusion Module
+        # C) High-Precision Perception Fusion Module [Decoder]
         #
         # C.1) Hierarchical Context Fusion (compress)
         x1_rfb = self.rfb1_after(x1)
