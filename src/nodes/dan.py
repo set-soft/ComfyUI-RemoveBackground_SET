@@ -8,7 +8,6 @@
 # - Don't like the silent downloader (no progress and cryptic names)
 # - Extra dependencies we can avoid, IDK why for "accelerate" if the code explicitly makes it optional
 #
-from contextlib import nullcontext
 import os
 from seconohe.downloader import download_file
 from seconohe.bti import BatchedTensorIterator
@@ -17,12 +16,6 @@ from seconohe.logger import get_debug_level
 import torch
 import torch.nn.functional as F
 from torchvision import transforms
-try:
-    from accelerate import init_empty_weights
-    from accelerate.utils import set_module_tensor_to_device
-    is_accelerate_available = True
-except ImportError:
-    pass
 
 # ComfyUI imports
 try:
@@ -73,7 +66,6 @@ MODEL_CONFIGS = {
 
 
 def load_dan(model):
-    device = get_torch_device()
     fname = KNOWN_MODELS[model]
     dtype = torch.float16 if "fp16" in fname else torch.float32
     download_path = os.path.join(models_dir, "depthanything")
@@ -94,19 +86,14 @@ def load_dan(model):
     else:
         max_depth = 80.0
 
-    with (init_empty_weights() if is_accelerate_available else nullcontext()):
-        if 'metric' in fname:
-            model = DepthAnythingV2(**{**MODEL_CONFIGS[encoder], 'is_metric': True, 'max_depth': max_depth})
-        else:
-            model = DepthAnythingV2(**MODEL_CONFIGS[encoder])
-
     logger.debug(f"Loading Depth Anything V2 weights from {model_path}")
-    state_dict = load_torch_file(model_path)
-    if is_accelerate_available:
-        for key in state_dict:
-            set_module_tensor_to_device(model, key, device=device, dtype=dtype, value=state_dict[key])
+    if 'metric' in fname:
+        model = DepthAnythingV2(**{**MODEL_CONFIGS[encoder], 'is_metric': True, 'max_depth': max_depth})
     else:
-        model.load_state_dict(state_dict)
+        model = DepthAnythingV2(**MODEL_CONFIGS[encoder])
+
+    state_dict = load_torch_file(model_path)
+    model.load_state_dict(state_dict, strict=False)
 
     model.eval()
     da_model = {
