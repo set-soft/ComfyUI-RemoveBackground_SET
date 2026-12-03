@@ -531,6 +531,12 @@ So I recommend always trying with the F16 version. A few models doesn't work whe
 ## &#x0001F4DC; Project History
 
 - 1.0.0 2025-10-23: Initial release
+- 1.0.1 2026-12-03:
+   - Fixed DinoV2 load (Depth Anything)
+   - Fixed broken URLs in examples
+   - Fixed BRIA-RMBG1_4 and ISNet_anime-seg downloaded with double extensions
+   - Added FSANet, ESNet, PGNet, BASNet, BADIS v2 and RMFormer support
+   - Added better image size check
 
 
 ## &#x2696;&#xFE0F; License
