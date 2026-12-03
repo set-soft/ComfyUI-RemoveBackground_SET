@@ -19,7 +19,7 @@ for smooth background replacement.
 # dynamic = ["version"]
 # license = "GPL-3.0-or-later"
 # Only this is supported :-(
-version = "1.0.0"
+version = "1.0.1"
 license = { file = "LICENSE" }
 # The following is just ignored
 dependencies = ["seconohe"]
